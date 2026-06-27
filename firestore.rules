@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Baseline Firestore security rules for Voyago.
+//
+// Deploy with:  firebase deploy --only firestore:rules
+// (requires the Firebase CLI: npm install -g firebase-tools, then `firebase init`
+//  once in this project to link it to your Firebase project.)
+//
+// If you see "PERMISSION_DENIED" errors from Firestore in the app, it is
+// almost always because these rules were never deployed — by default, a
+// brand-new Firestore database denies ALL reads/writes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // users/{uid} — profile doc created on sign up / first social login.
+    // A user may only read and write their OWN document.
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // bookings/{bookingId} — created by BookingRequestScreen.
+    // A signed-in user may create a booking for themselves, and may only
+    // read/update/delete bookings where they are the owner (userId field
+    // must match their uid).
+    match /bookings/{bookingId} {
+      allow create: if request.auth != null
+                     && request.resource.data.userId == request.auth.uid;
+
+      allow read, update, delete: if request.auth != null
+                     && resource.data.userId == request.auth.uid;
+    }
+  }
+}

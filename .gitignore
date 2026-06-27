@@ -1,0 +1,13 @@
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+pubspec.lock
+android/.gradle/
+ios/Pods/
+ios/.symlinks/
